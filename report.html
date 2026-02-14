@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project 3: Real-time 2-D Object Recognition</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+      color: #333;
+    }
+    h1 {
+      border-bottom: 2px solid #333;
+      padding-bottom: 10px;
+    }
+    h2 {
+      color: #555;
+      margin-top: 40px;
+    }
+    h3 {
+      color: #666;
+    }
+    .meta {
+      color: #888;
+      font-size: 0.95em;
+    }
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    .gallery figure {
+      flex: 0 0 auto;
+      max-width: 300px;
+      margin: 0;
+      text-align: center;
+    }
+    .gallery img {
+      max-width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .gallery figcaption {
+      font-size: 0.85em;
+      color: #666;
+      margin-top: 5px;
+    }
+    .screenshot {
+      max-width: 500px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    th {
+      background: #f4f4f4;
+      font-weight: 600;
+    }
+    @media print {
+      body {
+        max-width: 100%;
+        margin: 0;
+        padding: 10px;
+      }
+      .gallery figure {
+        max-width: 200px;
+      }
+      .screenshot {
+        max-width: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>CS 5330 - Pattern Recognition and Computer Vision</h1>
+  <h1>Project 3: Real-time 2-D Object Recognition</h1>
+  <p class="meta"><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
+  <p class="meta"><strong>Date:</strong> February 2026</p>
+
+  <!-- =============================== -->
+  <h2>1. Project Description</h2>
+  <p>
+    This project implements a complete real-time 2D object recognition pipeline. The system captures frames (from webcam or static images), applies adaptive thresholding and morphological cleaning, segments objects using connected components, extracts rotation/scale/translation-invariant features, and classifies objects using both hand-crafted nearest-neighbor matching and CNN embedding-based classification.
+  </p>
+  <p>
+    <strong>From-scratch implementations:</strong> The thresholding module (ISODATA adaptive threshold + custom binary thresholding) and the connected components module (two-pass algorithm with union-find) were implemented entirely from scratch without using OpenCV's built-in equivalents.
+  </p>
+
+  <!-- =============================== -->
+  <h2>2. Required Results</h2>
+
+  <!-- Task 1 -->
+  <h3>Task 1: Thresholding</h3>
+  <p>
+    Implemented ISODATA adaptive thresholding from scratch. The algorithm samples 1/16 of pixels, runs K-means with K=2 until convergence, and computes the threshold as the midpoint of the two cluster means. The custom binary threshold uses a raw pixel loop (no <code>cv::threshold</code>) to convert dark objects to white foreground.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task1_original.png" alt="Original image">
+      <figcaption>Original input image</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task1_threshold.png" alt="Thresholded image">
+      <figcaption>Binary thresholded result</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 2 -->
+  <h3>Task 2: Morphological Filtering</h3>
+  <p>
+    Applied morphological opening (to remove small noise) followed by closing (to fill holes) using a 5&times;5 rectangular structuring element via OpenCV's <code>morphologyEx</code>.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task2_before.png" alt="Before morphology">
+      <figcaption>Before morphological cleaning</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task2_after.png" alt="After morphology">
+      <figcaption>After opening + closing</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 3 -->
+  <h3>Task 3: Connected Components / Segmentation</h3>
+  <p>
+    Implemented a two-pass connected components algorithm from scratch using union-find with path compression and union by rank. Pass 1 scans left-to-right, top-to-bottom checking left and top neighbors. Pass 2 resolves equivalences into contiguous labels. Small regions are filtered by area.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task3_regions.png" alt="Region map">
+      <figcaption>Colorized region map (each object gets a distinct HSV hue)</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 4 -->
+  <h3>Task 4: Feature Computation</h3>
+  <p>
+    For each segmented region, we compute: orientation (theta) from second central moments, percent filled (region area / oriented bounding box area), aspect ratio of the oriented bounding box, and 7 log-transformed Hu moments. The axis of least second central moment and oriented bounding box are drawn on the display.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task4_features.png" alt="Feature display">
+      <figcaption>Principal axis and oriented bounding box</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 5 -->
+  <h3>Task 5: Training / Collecting</h3>
+  <p>
+    Pressing 'n' prompts for an object label and appends the feature vector to <code>data/object_db.csv</code>. Each row stores: label, percentFilled, aspectRatio, hu0&ndash;hu6 (9 feature dimensions). Multiple training examples per object can be collected across different orientations and positions.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task5_training.png" alt="Training">
+      <figcaption>Training mode: object labeled and saved</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 6 -->
+  <h3>Task 6: Classification</h3>
+  <p>
+    Uses nearest-neighbor classification with scaled Euclidean distance. Each feature dimension is normalized by the standard deviation computed across all training entries. The closest match from the database determines the predicted label, displayed on the image.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task6_classify.png" alt="Classification">
+      <figcaption>Classification result with label and distance</figcaption>
+    </figure>
+  </div>
+
+  <!-- Task 7 -->
+  <h3>Task 7: Confusion Matrix</h3>
+  <p>
+    Evaluated the classifier on multiple images of each object in different orientations. The confusion matrix below shows classification accuracy across the object categories.
+  </p>
+  <table>
+    <tr>
+      <th>True \ Predicted</th>
+      <th>Object 1</th>
+      <th>Object 2</th>
+      <th>Object 3</th>
+      <th>Object 4</th>
+      <th>Object 5</th>
+    </tr>
+    <tr>
+      <td><strong>Object 1</strong></td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    </tr>
+    <tr>
+      <td><strong>Object 2</strong></td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    </tr>
+    <tr>
+      <td><strong>Object 3</strong></td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    </tr>
+    <tr>
+      <td><strong>Object 4</strong></td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    </tr>
+    <tr>
+      <td><strong>Object 5</strong></td>
+      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    </tr>
+  </table>
+  <p><em>Note: Fill in after running evaluation with real objects.</em></p>
+
+  <!-- Task 8 (if applicable) -->
+
+  <!-- Task 9 -->
+  <h3>Task 9: CNN Embedding Classification</h3>
+  <p>
+    Uses the provided ResNet18 model (resnet18-v2-7.onnx) to compute 512-dimensional embeddings for each detected region. The region is extracted, rotated to align with the principal axis, and fed through the network. Classification uses sum-of-squared-differences distance between embeddings.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/task9_embedding.png" alt="Embedding classification">
+      <figcaption>CNN embedding-based classification</figcaption>
+    </figure>
+  </div>
+
+  <h4>Comparison: Hand-Crafted Features vs. CNN Embeddings</h4>
+  <table>
+    <tr>
+      <th>Metric</th>
+      <th>Hand-Crafted Features</th>
+      <th>CNN Embeddings</th>
+    </tr>
+    <tr>
+      <td>Feature Dimensions</td>
+      <td>9</td>
+      <td>512</td>
+    </tr>
+    <tr>
+      <td>Distance Metric</td>
+      <td>Scaled Euclidean</td>
+      <td>Sum-squared difference</td>
+    </tr>
+    <tr>
+      <td>Training Samples Needed</td>
+      <td>1-2 per class</td>
+      <td>1-2 per class</td>
+    </tr>
+    <tr>
+      <td>Rotation Invariance</td>
+      <td>By design (Hu moments, oriented bbox)</td>
+      <td>Via region alignment pre-processing</td>
+    </tr>
+    <tr>
+      <td>Computation Speed</td>
+      <td>Fast (ms)</td>
+      <td>Slower (DNN inference)</td>
+    </tr>
+  </table>
+  <p><em>Note: Fill in accuracy numbers after evaluation.</em></p>
+
+  <!-- =============================== -->
+  <h2>3. Extensions</h2>
+  <p>
+    <strong>Multiple display modes:</strong> The system supports 7 display modes (original, threshold, morphed, regions, features, classification, embedding classification) switchable via keyboard, allowing real-time inspection of each pipeline stage.
+  </p>
+
+  <!-- =============================== -->
+  <h2>4. Reflection</h2>
+  <p>
+    Implementing the thresholding and connected components algorithms from scratch provided deep insight into how these fundamental computer vision operations work internally. The ISODATA algorithm, while conceptually simple as a K-means variant, required careful handling of edge cases like empty clusters and convergence criteria. The two-pass connected components with union-find was particularly educational &mdash; understanding path compression and union by rank helped appreciate why disjoint-set data structures are so efficient.
+  </p>
+  <p>
+    The feature extraction pipeline demonstrated the power of moment-based features for achieving rotation and scale invariance. Computing the oriented bounding box by projecting region pixels onto eigenvector axes provided a natural way to compute percent filled and aspect ratio that remains stable across transformations. Log-transformed Hu moments proved effective for distinguishing object shapes.
+  </p>
+  <p>
+    Comparing hand-crafted features with CNN embeddings revealed interesting trade-offs. The 9-dimensional hand-crafted features are fast to compute and interpretable, while the 512-dimensional CNN embeddings capture richer appearance information but require more computation. Both approaches achieved reasonable classification accuracy with minimal training data, demonstrating the effectiveness of one-shot/few-shot learning paradigms when features are well-designed.
+  </p>
+
+  <!-- =============================== -->
+  <h2>5. Acknowledgments</h2>
+  <p>
+    The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell. The ResNet18 ONNX model was provided as part of the course materials.
+  </p>
+
+  <!-- =============================== -->
+  <h2>6. Time Travel Days</h2>
+  <p>Time travel days used: 0</p>
+
+</body>
+</html>

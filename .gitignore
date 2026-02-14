@@ -1,0 +1,5 @@
+build/
+objrec
+.DS_Store
+__MACOSX/
+*.zip
