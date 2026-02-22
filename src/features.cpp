@@ -1,7 +1,18 @@
+/**
+ * @file features.cpp
+ * @brief Hand-crafted feature extraction and region-geometry visualization routines.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "features.h"
 #include <cmath>
 
-// Extract a binary mask for a single region
+/**
+ * @brief Extracts a binary mask image containing only one labeled region.
+ * @param labeledImage Input CV_32SC1 connected-components label image.
+ * @param label Label value to isolate.
+ * @return Single-channel mask with selected pixels set to 255 and others set to 0.
+ */
 cv::Mat extractRegionMask(const cv::Mat &labeledImage, int label) {
     cv::Mat mask = cv::Mat::zeros(labeledImage.size(), CV_8UC1);
     for (int r = 0; r < labeledImage.rows; r++) {
@@ -14,7 +25,13 @@ cv::Mat extractRegionMask(const cv::Mat &labeledImage, int label) {
     return mask;
 }
 
-// Compute feature vector for a single region
+/**
+ * @brief Computes geometric and moment-based descriptors for a region.
+ * @param labeledImage Input CV_32SC1 label image.
+ * @param binaryImage Input binary image associated with the labeled image.
+ * @param region Region statistics describing the target region.
+ * @return Populated feature descriptor containing orientation, OBB extents, and Hu moments.
+ */
 FeatureVector computeFeatures(const cv::Mat &labeledImage, const cv::Mat &binaryImage, const RegionStats &region) {
     FeatureVector feat;
 
@@ -87,7 +104,14 @@ FeatureVector computeFeatures(const cv::Mat &labeledImage, const cv::Mat &binary
     return feat;
 }
 
-// Draw the principal axis through the centroid
+/**
+ * @brief Draws the principal axis and centroid for a region.
+ * @param display Input/output image where the overlay is drawn.
+ * @param region Region statistics with centroid coordinates.
+ * @param feat Feature descriptor containing orientation angle.
+ * @param color Color used for line and centroid marker.
+ * @return None.
+ */
 void drawAxis(cv::Mat &display, const RegionStats &region, const FeatureVector &feat, const cv::Scalar &color) {
     double len = 80.0;
     double cosT = std::cos(feat.theta);
@@ -101,7 +125,14 @@ void drawAxis(cv::Mat &display, const RegionStats &region, const FeatureVector &
     cv::circle(display, center, 4, color, -1);
 }
 
-// Draw the oriented bounding box
+/**
+ * @brief Draws the oriented bounding box for a region.
+ * @param display Input/output image where the bounding box is drawn.
+ * @param region Region statistics containing centroid coordinates.
+ * @param feat Feature descriptor with oriented projection extents.
+ * @param color Color used for bounding-box edges.
+ * @return None.
+ */
 void drawOrientedBBox(cv::Mat &display, const RegionStats &region, const FeatureVector &feat, const cv::Scalar &color) {
     double cosT = std::cos(feat.theta);
     double sinT = std::sin(feat.theta);

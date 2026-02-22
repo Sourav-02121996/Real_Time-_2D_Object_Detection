@@ -1,10 +1,20 @@
+/**
+ * @file embedding.cpp
+ * @brief CNN embedding inference and embedding-database classification helpers.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "embedding.h"
 #include "features.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
 
-// Initialize the DNN from ONNX model
+/**
+ * @brief Loads an ONNX model into an OpenCV DNN network object.
+ * @param modelPath Path to the ONNX model file.
+ * @return Initialized DNN network object (possibly empty on failure).
+ */
 cv::dnn::Net initNetwork(const std::string &modelPath) {
     cv::dnn::Net net = cv::dnn::readNetFromONNX(modelPath);
     if (net.empty()) {
@@ -13,7 +23,15 @@ cv::dnn::Net initNetwork(const std::string &modelPath) {
     return net;
 }
 
-// Compute embedding for a region using the CNN
+/**
+ * @brief Computes a CNN embedding vector for one segmented region.
+ * @param frame Input frame containing the region.
+ * @param region Region statistics used for crop positioning.
+ * @param feat Feature descriptor with orientation and OBB extents.
+ * @param net Initialized DNN used for inference.
+ * @param debug Optional debug flag.
+ * @return Embedding row vector, or empty matrix if extraction/inference fails.
+ */
 cv::Mat computeEmbedding(cv::Mat &frame, const RegionStats &region, const FeatureVector &feat,
                          cv::dnn::Net &net, int debug) {
     cv::Mat embimage, embedding;
@@ -41,7 +59,11 @@ cv::Mat computeEmbedding(cv::Mat &frame, const RegionStats &region, const Featur
     return embedding;
 }
 
-// Load embedding database from CSV
+/**
+ * @brief Loads labeled embedding vectors from a CSV file.
+ * @param filename Path to the embedding database CSV.
+ * @return Vector of embedding entries loaded from the file.
+ */
 std::vector<EmbeddingEntry> loadEmbeddingDB(const std::string &filename) {
     std::vector<EmbeddingEntry> db;
     std::ifstream file(filename);
@@ -63,7 +85,13 @@ std::vector<EmbeddingEntry> loadEmbeddingDB(const std::string &filename) {
     return db;
 }
 
-// Append embedding entry to CSV
+/**
+ * @brief Appends one labeled embedding row to the CSV database.
+ * @param filename Path to the embedding database CSV.
+ * @param label Label associated with the embedding.
+ * @param embedding Embedding row vector (1xN float matrix).
+ * @return None.
+ */
 void appendEmbeddingEntry(const std::string &filename, const std::string &label, const cv::Mat &embedding) {
     std::ofstream file(filename, std::ios::app);
     file << label;
@@ -74,7 +102,13 @@ void appendEmbeddingEntry(const std::string &filename, const std::string &label,
     file.close();
 }
 
-// Classify by embedding using sum-squared difference
+/**
+ * @brief Classifies a query embedding by nearest database entry using SSD.
+ * @param embedding Query embedding row vector.
+ * @param db Labeled embedding database.
+ * @param minDist Output minimum SSD distance.
+ * @return Predicted label, or "unknown" when no comparison can be made.
+ */
 std::string classifyByEmbedding(const cv::Mat &embedding, const std::vector<EmbeddingEntry> &db, double &minDist) {
     if (db.empty() || embedding.empty()) return "unknown";
 

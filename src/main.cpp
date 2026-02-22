@@ -1,3 +1,9 @@
+/**
+ * @file main.cpp
+ * @brief Application entry point and real-time object recognition pipeline orchestration.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include <iostream>
 #include <string>
 #include <cmath>
@@ -20,12 +26,24 @@ static const int MIN_REGION_AREA = 500;
 static const double UNKNOWN_DIST_THRESHOLD = 40.0;
 static const int UNKNOWN_MIN_DB_ENTRIES = 5;
 
+/**
+ * @brief Checks whether a region touches any image border.
+ * @param r Region statistics for the connected component.
+ * @param rows Number of image rows.
+ * @param cols Number of image columns.
+ * @return true if the region touches at least one boundary, otherwise false.
+ */
 static bool touchesBoundary(const RegionStats &r, int rows, int cols) {
     return (r.minRow <= 0 || r.minCol <= 0 || r.maxRow >= rows - 1 || r.maxCol >= cols - 1);
 }
 
-// Pick one region for classification/training:
-// prefer non-boundary, large, and near image center.
+/**
+ * @brief Selects the best candidate region for classification/training.
+ * @param regions Detected regions in the current frame.
+ * @param rows Number of image rows.
+ * @param cols Number of image columns.
+ * @return Index of the selected region in `regions`, or -1 when no regions exist.
+ */
 static int selectPrimaryRegion(const std::vector<RegionStats> &regions, int rows, int cols) {
     if (regions.empty()) return -1;
 
@@ -54,6 +72,12 @@ static int selectPrimaryRegion(const std::vector<RegionStats> &regions, int rows
     return bestIdx;
 }
 
+/**
+ * @brief Determines whether classification output should be forced to "unknown."
+ * @param db Feature training database.
+ * @param minDist Nearest-neighbor distance for the current query.
+ * @return true when the distance is above threshold and the DB is sufficiently populated.
+ */
 static bool shouldShowUnknown(const std::vector<TrainingEntry> &db, double minDist) {
     if (static_cast<int>(db.size()) < UNKNOWN_MIN_DB_ENTRIES) return false;
 
@@ -64,6 +88,11 @@ static bool shouldShowUnknown(const std::vector<TrainingEntry> &db, double minDi
     return minDist > UNKNOWN_DIST_THRESHOLD;
 }
 
+/**
+ * @brief Computes text scale for region overlays based on region size.
+ * @param r Region statistics used to estimate visual scale.
+ * @return Font scale factor clamped to a readable range.
+ */
 static double regionTextScale(const RegionStats &r) {
     double w = std::max(1, r.maxCol - r.minCol + 1);
     double h = std::max(1, r.maxRow - r.minRow + 1);
@@ -71,6 +100,15 @@ static double regionTextScale(const RegionStats &r) {
     return std::clamp(diag / 230.0, 0.85, 3.0);
 }
 
+/**
+ * @brief Draws a predicted label and distance annotation near a region.
+ * @param display Input/output BGR frame used for display.
+ * @param region Region geometry used for text placement.
+ * @param label Predicted class label.
+ * @param dist Distance value associated with the prediction.
+ * @param labelColor Color used for the main class label text.
+ * @return None.
+ */
 static void drawLabelWithDistance(cv::Mat &display, const RegionStats &region,
                                   const std::string &label, double dist,
                                   const cv::Scalar &labelColor) {
@@ -101,6 +139,12 @@ static void drawLabelWithDistance(cv::Mat &display, const RegionStats &region,
                 distScale, cv::Scalar(220, 220, 220), distThickness);
 }
 
+/**
+ * @brief Runs webcam/image processing, display, training, and recognition loops.
+ * @param argc Number of command-line arguments.
+ * @param argv Command-line argument list (`argv[1]` may be an image path).
+ * @return 0 on normal exit, negative value on initialization failure.
+ */
 int main(int argc, char *argv[]) {
     // Determine input source: image file or webcam
     cv::Mat staticImage;

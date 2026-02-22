@@ -1,10 +1,19 @@
+/**
+ * @file utils.cpp
+ * @brief Small helper functions for timestamps and console label entry.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "utils.h"
 #include <chrono>
 #include <iomanip>
 #include <sstream>
 #include <iostream>
 
-// Get current timestamp string for filenames
+/**
+ * @brief Generates a local-time timestamp for naming output files.
+ * @return Timestamp in `YYYYMMDD_HHMMSS` format.
+ */
 std::string getTimestamp() {
     auto now = std::chrono::system_clock::now();
     auto time = std::chrono::system_clock::to_time_t(now);
@@ -13,7 +22,10 @@ std::string getTimestamp() {
     return ss.str();
 }
 
-// Prompt user for an object label via terminal
+/**
+ * @brief Prompts the user to type a label on stdin.
+ * @return Label string entered by the user (possibly empty).
+ */
 std::string promptForLabel() {
     std::string label;
     std::cout << "Enter object label: ";

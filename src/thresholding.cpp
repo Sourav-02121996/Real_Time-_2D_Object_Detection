@@ -1,3 +1,9 @@
+/**
+ * @file thresholding.cpp
+ * @brief Threshold-source construction and adaptive binary mask generation logic.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "thresholding.h"
 #include <algorithm>
 #include <cmath>
@@ -5,6 +11,11 @@
 
 namespace {
 
+/**
+ * @brief Estimates how strongly saturation should influence threshold source intensity.
+ * @param sat Input smoothed saturation channel (8-bit single channel).
+ * @return Saturation weight scalar in [0.0, 0.45].
+ */
 double estimateSaturationWeight(const cv::Mat &sat) {
     int hist[256] = {0};
     int total = 0;
@@ -36,8 +47,11 @@ double estimateSaturationWeight(const cv::Mat &sat) {
     return std::clamp(weight, 0.0, 0.45);
 }
 
-// Build a scalar "objectness" image where white background tends to be bright.
-// Intensity is represented by grayscale, then saturated colors are pushed darker.
+/**
+ * @brief Builds a scalar threshold source where likely background is brighter.
+ * @param frame Input BGR frame.
+ * @return Single-channel 8-bit image used for thresholding.
+ */
 cv::Mat buildThresholdSource(const cv::Mat &frame) {
     cv::Mat gray, hsv;
     cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
@@ -65,7 +79,11 @@ cv::Mat buildThresholdSource(const cv::Mat &frame) {
     return source;
 }
 
-// Evaluate how likely a binary mask is to represent isolated objects.
+/**
+ * @brief Scores binary mask quality for object isolation.
+ * @param binary Input binary mask candidate.
+ * @return Penalty score where lower values indicate a better segmentation mask.
+ */
 double maskPenalty(const cv::Mat &binary) {
     cv::Mat cleaned;
     cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
@@ -104,6 +122,14 @@ double maskPenalty(const cv::Mat &binary) {
     return penalty;
 }
 
+/**
+ * @brief Applies thresholding with selectable foreground polarity.
+ * @param src Input single-channel image.
+ * @param dst Output binary mask image.
+ * @param threshold Threshold value used for binarization.
+ * @param darkForeground When true, darker pixels become foreground; otherwise brighter pixels do.
+ * @return None.
+ */
 void customThresholdPolarity(const cv::Mat &src, cv::Mat &dst, int threshold, bool darkForeground) {
     dst = cv::Mat::zeros(src.size(), CV_8UC1);
     for (int r = 0; r < src.rows; r++) {
@@ -121,13 +147,11 @@ void customThresholdPolarity(const cv::Mat &src, cv::Mat &dst, int threshold, bo
 
 } // namespace
 
-// ISODATA thresholding algorithm (from scratch)
-// 1. Sample every 16th pixel from grayscale image
-// 2. Initialize mu1=64, mu2=192
-// 3. Iterate K-means with K=2: classify each sample to nearest mean, recompute means
-// 4. Converge when means change less than 0.5
-// 5. Return threshold = (mu1+mu2)/2
-
+/**
+ * @brief Computes a threshold value using a 2-cluster ISODATA-style iteration.
+ * @param gray Input grayscale image.
+ * @return Threshold value computed from sampled image intensities.
+ */
 int computeISODATAThreshold(const cv::Mat &gray) {
     if (gray.empty()) return 128;
 
@@ -171,8 +195,13 @@ int computeISODATAThreshold(const cv::Mat &gray) {
     return (int)((mu1 + mu2) / 2.0);
 }
 
-// Custom threshold - from scratch, no cv::threshold
-// Dark objects become white foreground (255), bright background becomes 0
+/**
+ * @brief Applies fixed thresholding where dark pixels are treated as foreground.
+ * @param src Input single-channel image.
+ * @param dst Output binary image with foreground set to 255.
+ * @param threshold Threshold value for foreground/background separation.
+ * @return None.
+ */
 void customThreshold(const cv::Mat &src, cv::Mat &dst, int threshold) {
     dst = cv::Mat::zeros(src.size(), CV_8UC1);
     for (int r = 0; r < src.rows; r++) {
@@ -184,7 +213,11 @@ void customThreshold(const cv::Mat &src, cv::Mat &dst, int threshold) {
     }
 }
 
-// Full thresholding pipeline: build threshold source → ISODATA → auto-polarity mask
+/**
+ * @brief Runs full thresholding with auto-selected polarity based on mask quality.
+ * @param frame Input BGR frame.
+ * @return Best-scoring binary mask candidate.
+ */
 cv::Mat thresholdFrame(const cv::Mat &frame) {
     cv::Mat thresholdSource = buildThresholdSource(frame);
     int thresh = computeISODATAThreshold(thresholdSource);

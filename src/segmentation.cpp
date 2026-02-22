@@ -1,13 +1,26 @@
+/**
+ * @file segmentation.cpp
+ * @brief Two-pass connected-components labeling and region filtering utilities.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "segmentation.h"
 #include <unordered_map>
 #include <algorithm>
 
-// Union-Find with path compression and union by rank
+/**
+ * @brief Disjoint-set union structure for tracking label equivalences.
+ */
 class UnionFind {
 public:
     std::unordered_map<int, int> parent;
     std::unordered_map<int, int> rank;
 
+    /**
+     * @brief Finds canonical set representative with path compression.
+     * @param x Provisional label ID.
+     * @return Canonical root label ID.
+     */
     int find(int x) {
         if (parent.find(x) == parent.end()) {
             parent[x] = x;
@@ -19,6 +32,12 @@ public:
         return parent[x];
     }
 
+    /**
+     * @brief Merges two equivalence classes by rank.
+     * @param x First provisional label.
+     * @param y Second provisional label.
+     * @return None.
+     */
     void unite(int x, int y) {
         int rx = find(x), ry = find(y);
         if (rx == ry) return;
@@ -28,8 +47,13 @@ public:
     }
 };
 
-// Two-pass connected components algorithm (from scratch)
-// Returns the number of regions found
+/**
+ * @brief Labels connected foreground components using a two-pass raster algorithm.
+ * @param binary Input binary mask image.
+ * @param labels Output CV_32SC1 label image (0 = background).
+ * @param stats Output per-region geometric statistics.
+ * @return Number of connected components found (excluding background).
+ */
 int twoPassConnectedComponents(const cv::Mat &binary, cv::Mat &labels, std::vector<RegionStats> &stats) {
     int rows = binary.rows;
     int cols = binary.cols;
@@ -121,7 +145,12 @@ int twoPassConnectedComponents(const cv::Mat &binary, cv::Mat &labels, std::vect
     return finalLabel;
 }
 
-// Colorize regions with evenly-spaced HSV hues
+/**
+ * @brief Produces a BGR visualization image for a label map.
+ * @param labels Input CV_32SC1 label image.
+ * @param numRegions Number of foreground region IDs.
+ * @return Colorized BGR image where each region has a unique hue.
+ */
 cv::Mat colorizeRegions(const cv::Mat &labels, int numRegions) {
     cv::Mat color(labels.size(), CV_8UC3, cv::Scalar(0, 0, 0));
     if (numRegions == 0) return color;
@@ -142,7 +171,13 @@ cv::Mat colorizeRegions(const cv::Mat &labels, int numRegions) {
     return bgr;
 }
 
-// Remove regions smaller than minArea
+/**
+ * @brief Removes small regions and remaps remaining labels to contiguous IDs.
+ * @param labels Input/output CV_32SC1 label image.
+ * @param stats Input/output region statistics vector.
+ * @param minArea Minimum allowed area in pixels.
+ * @return None.
+ */
 void filterSmallRegions(cv::Mat &labels, std::vector<RegionStats> &stats, int minArea) {
     std::vector<bool> keep(stats.size(), true);
     for (size_t i = 0; i < stats.size(); i++) {

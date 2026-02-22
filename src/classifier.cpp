@@ -1,3 +1,9 @@
+/**
+ * @file classifier.cpp
+ * @brief Training-database management and nearest-neighbor classification logic.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "classifier.h"
 #include <fstream>
 #include <sstream>
@@ -7,7 +13,11 @@
 #include <map>
 #include <iomanip>
 
-// Convert FeatureVector to a 9-element vector
+/**
+ * @brief Flattens a FeatureVector into a fixed-length numeric descriptor.
+ * @param feat Input feature descriptor.
+ * @return 9-element vector with fill ratio, aspect ratio, and seven Hu moments.
+ */
 std::vector<double> featureToVector(const FeatureVector &feat) {
     std::vector<double> v(9);
     v[0] = feat.percentFilled;
@@ -18,7 +28,11 @@ std::vector<double> featureToVector(const FeatureVector &feat) {
     return v;
 }
 
-// Load training database from CSV
+/**
+ * @brief Loads labeled feature records from a CSV training database.
+ * @param filename Path to the CSV file.
+ * @return Vector of parsed training entries; empty if file open fails.
+ */
 std::vector<TrainingEntry> loadTrainingDB(const std::string &filename) {
     std::vector<TrainingEntry> db;
     std::ifstream file(filename);
@@ -43,7 +57,12 @@ std::vector<TrainingEntry> loadTrainingDB(const std::string &filename) {
     return db;
 }
 
-// Append a single training entry to CSV
+/**
+ * @brief Appends one labeled feature record to the CSV training database.
+ * @param filename Path to the CSV file.
+ * @param entry Training record to append.
+ * @return None.
+ */
 void appendTrainingEntry(const std::string &filename, const TrainingEntry &entry) {
     std::ofstream file(filename, std::ios::app);
     file << entry.label
@@ -56,7 +75,11 @@ void appendTrainingEntry(const std::string &filename, const TrainingEntry &entry
     file.close();
 }
 
-// Compute per-dimension standard deviations from the training database
+/**
+ * @brief Computes per-dimension standard deviations for feature scaling.
+ * @param db Training database entries.
+ * @return Vector of standard deviations matching the flattened descriptor layout.
+ */
 std::vector<double> computeStdDevs(const std::vector<TrainingEntry> &db) {
     int n = 9;
     std::vector<double> mean(n, 0.0), var(n, 0.0);
@@ -83,7 +106,13 @@ std::vector<double> computeStdDevs(const std::vector<TrainingEntry> &db) {
     return stddevs;
 }
 
-// Scaled Euclidean distance
+/**
+ * @brief Computes Euclidean distance after per-dimension scaling.
+ * @param a First feature vector.
+ * @param b Second feature vector.
+ * @param stddevs Per-dimension scale values.
+ * @return Scaled Euclidean distance.
+ */
 double scaledEuclidean(const std::vector<double> &a, const std::vector<double> &b, const std::vector<double> &stddevs) {
     double sum = 0;
     for (size_t i = 0; i < a.size(); i++) {
@@ -93,7 +122,13 @@ double scaledEuclidean(const std::vector<double> &a, const std::vector<double> &
     return std::sqrt(sum);
 }
 
-// Classify using nearest neighbor with scaled Euclidean distance
+/**
+ * @brief Classifies a query region by nearest neighbor in normalized feature space.
+ * @param feat Query feature descriptor.
+ * @param db Labeled training database.
+ * @param minDist Output minimum distance to the nearest neighbor.
+ * @return Predicted class label, or "unknown" if DB is empty.
+ */
 std::string classifyNearest(const FeatureVector &feat, const std::vector<TrainingEntry> &db, double &minDist) {
     if (db.empty()) return "unknown";
 
@@ -114,7 +149,12 @@ std::string classifyNearest(const FeatureVector &feat, const std::vector<Trainin
     return bestLabel;
 }
 
-// Print confusion matrix
+/**
+ * @brief Prints a confusion matrix to stdout for evaluation.
+ * @param trueLabels Ground-truth labels.
+ * @param predLabels Predicted labels aligned index-wise to trueLabels.
+ * @return None.
+ */
 void printConfusionMatrix(const std::vector<std::string> &trueLabels, const std::vector<std::string> &predLabels) {
     std::set<std::string> labelSet(trueLabels.begin(), trueLabels.end());
     std::vector<std::string> labels(labelSet.begin(), labelSet.end());
