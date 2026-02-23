@@ -129,7 +129,8 @@ Time travel days used: 0
 ================================================================================
 
 - Claude (Anthropic)
-  Used as a generative AI assistant for help with report writing.
+  Used as a generative AI assistant for help with code implementation,
+  debugging, and report writing.
 
 - OpenCV Documentation: https://docs.opencv.org/
   Reference for image processing functions, video capture, and Haar cascades.

@@ -577,7 +577,24 @@
   <p><em>Accuracy on this Task-7 evaluation set: 100.0% (17/17).</em></p>
   <p><em>Note: this produces the required 5x5 matrix; in this provided image set, the <code>hairdryer</code> class has 2 images.</em></p>
 
-  <!-- Task 8 (if applicable) -->
+  <!-- Task 8 -->
+  <h3>Task 8: Demo Video</h3>
+  <p>
+    A full demonstration video of the system is included here:
+    <a href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">https://youtu.be/lbXP6ihaBhQ</a>.
+  </p>
+  <div class="video-embed">
+    <a class="video-preview-link" href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">
+      <img src="https://img.youtube.com/vi/lbXP6ihaBhQ/hqdefault.jpg" alt="Task 8 demo video preview">
+      <span class="video-preview-overlay">Watch Demo Video on YouTube</span>
+    </a>
+  </div>
+  <p>
+    In the first half of the demo, the system shows object recognition using hand-crafted feature vectors on three different objects. The video demonstrates the real-time processing pipeline and classification overlays produced by the feature-based nearest-neighbor classifier.
+  </p>
+  <p>
+    In the second half, the same three objects are recognized using CNN embeddings extracted with ResNet18. This section demonstrates the embedding-based pipeline and shows that the system can classify the same object categories using learned 512-D representations.
+  </p>
 
   <!-- Task 9 -->
   <h3>Task 9: CNN Embedding Classification</h3>
@@ -658,8 +675,96 @@
 
   <!-- =============================== -->
   <h2>3. Extensions</h2>
+  <h3>Extension A: Added 5 Additional Objects to the Recognition DB</h3>
   <p>
-    <strong>Multiple display modes:</strong> The system supports 7 display modes (original, threshold, morphed, regions, features, classification, embedding classification) switchable via keyboard, allowing real-time inspection of each pipeline stage.
+    Implemented the extension requirement to add more than the base five objects by expanding the database with five additional categories. Representative sample images are <code>EXT_13.png</code>, <code>EXT_22.png</code>, <code>EXT_31.png</code>, <code>EXT_41.png</code>, and <code>EXT_51.png</code> from <code>Proj03Examples/</code>, with multiple samples collected per new category.
+  </p>
+  <p>
+    New added categories in this extension set are: <code>apple</code>, <code>pouch</code>, <code>detergent</code>, <code>bowl</code>, and <code>trimmer</code>. The examples below show representative results for both feature-based nearest-neighbor recognition and CNN embedding (ResNet18) recognition.
+  </p>
+  <h4>Sample EXT_13 (apple)</h4>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/EXT_13.png" alt="EXT_13 original">
+      <figcaption><code>EXT_13.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_13_feature_recog.png" alt="EXT_13 feature recognition">
+      <figcaption><code>EXT_13_feature_recog.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_13_cnn_recog.png" alt="EXT_13 CNN recognition">
+      <figcaption><code>EXT_13_cnn_recog.png</code></figcaption>
+    </figure>
+  </div>
+
+  <h4>Sample EXT_22 (pouch)</h4>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/EXT_22.png" alt="EXT_22 original">
+      <figcaption><code>EXT_22.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_22_feature_recog.png" alt="EXT_22 feature recognition">
+      <figcaption><code>EXT_22_feature_recog.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_22_cnn_recog.png" alt="EXT_22 CNN recognition">
+      <figcaption><code>EXT_22_cnn_recog.png</code></figcaption>
+    </figure>
+  </div>
+
+  <h4>Sample EXT_31 (detergent)</h4>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/EXT_31.png" alt="EXT_31 original">
+      <figcaption><code>EXT_31.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_31_feature_recog.png" alt="EXT_31 feature recognition">
+      <figcaption><code>EXT_31_feature_recog.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_31_cnn_recog.png" alt="EXT_31 CNN recognition">
+      <figcaption><code>EXT_31_cnn_recog.png</code></figcaption>
+    </figure>
+  </div>
+
+  <h4>Sample EXT_41 (bowl)</h4>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/EXT_41.png" alt="EXT_41 original">
+      <figcaption><code>EXT_41.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_41_feature_recog.png" alt="EXT_41 feature recognition">
+      <figcaption><code>EXT_41_feature_recog.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_41_cnn_recog.png" alt="EXT_41 CNN recognition">
+      <figcaption><code>EXT_41_cnn_recog.png</code></figcaption>
+    </figure>
+  </div>
+
+  <h4>Sample EXT_51 (trimmer)</h4>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/EXT_51.png" alt="EXT_51 original">
+      <figcaption><code>EXT_51.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_51_feature_recog.png" alt="EXT_51 feature recognition">
+      <figcaption><code>EXT_51_feature_recog.png</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/EXT_51_cnn_recog.png" alt="EXT_51 CNN recognition">
+      <figcaption><code>EXT_51_cnn_recog.png</code></figcaption>
+    </figure>
+  </div>
+
+  <h3>Extension B: Multi-Stage Display Modes</h3>
+  <p>
+    The system supports 7 display modes (original, threshold, morphed, regions, features, classification, embedding classification) switchable via keyboard, allowing real-time inspection of each pipeline stage.
   </p>
 
   <!-- =============================== -->
@@ -676,9 +781,13 @@
 
   <!-- =============================== -->
   <h2>5. Acknowledgments</h2>
-  <p>
-    The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell. The ResNet18 ONNX model was provided as part of the course materials.
-  </p>
+  <ul>
+    <li><strong>Claude (Anthropic):</strong> Used as a generative AI assistant for help with code implementation, debugging, and report writing.</li>
+    <li><strong>OpenCV Documentation:</strong> <a href="https://docs.opencv.org/" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/</a> - Reference for image processing functions, video capture, and Haar cascades.</li>
+    <li><strong>CS 5330 Course Materials:</strong> Lecture notes and project specifications provided guidance on filter implementations.</li>
+    <li><strong>ResNet18 ONNX Model:</strong> <code>resnet18-v2-7.onnx</code> was used for CNN embedding extraction in the one-shot classification pipeline.</li>
+    <li><strong>Provided Course Utility Code:</strong> The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell.</li>
+  </ul>
 
   <!-- =============================== -->
   <h2>6. Time Travel Days</h2>
