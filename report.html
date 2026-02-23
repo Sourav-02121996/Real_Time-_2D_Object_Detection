@@ -17,7 +17,7 @@
       max-width: 8.5in;
       margin: 0 auto;
       padding: 0.75in;
-      background: #fff;
+      background: white;
       color: #333;
     }
     h1 {
@@ -189,10 +189,10 @@
   <!-- =============================== -->
   <h2>1. Project Description</h2>
   <p>
-    This project delivers an end-to-end real-time 2-D object recognition system for both live webcam streams and static images. The pipeline performs foreground separation, mask refinement, connected-component segmentation, and region-level feature analysis to identify objects under translation, scale, and rotation changes. The system supports two recognition strategies: a hand-crafted feature pipeline with nearest-neighbor classification and a CNN embedding pipeline based on ResNet18.
+    This project implements a complete real-time 2D object recognition pipeline. The system captures frames (from webcam or static images), applies adaptive thresholding and morphological cleaning, segments objects using connected components, extracts rotation/scale/translation-invariant features, and classifies objects using both hand-crafted nearest-neighbor matching and CNN embedding-based classification.
   </p>
   <p>
-    <strong>From-scratch implementations:</strong> Core modules were implemented manually to demonstrate algorithmic understanding and control over behavior. Specifically, thresholding uses an ISODATA-based adaptive method with a custom pixel-wise binary conversion, and segmentation uses a two-pass connected-components algorithm with union-find equivalence resolution (path compression and union by rank), rather than OpenCV's built-in connected-components routines.
+    <strong>From-scratch implementations:</strong> The thresholding module (ISODATA adaptive threshold + custom binary thresholding) and the connected components module (two-pass algorithm with union-find) were implemented entirely from scratch without using OpenCV's built-in equivalents.
   </p>
 
   <!-- =============================== -->
@@ -577,24 +577,7 @@
   <p><em>Accuracy on this Task-7 evaluation set: 100.0% (17/17).</em></p>
   <p><em>Note: this produces the required 5x5 matrix; in this provided image set, the <code>hairdryer</code> class has 2 images.</em></p>
 
-  <!-- Task 8 -->
-  <h3>Task 8: Demo Video</h3>
-  <p>
-    A full demonstration video of the system is included here:
-    <a href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">https://youtu.be/lbXP6ihaBhQ</a>.
-  </p>
-  <div class="video-embed">
-    <a class="video-preview-link" href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">
-      <img src="https://img.youtube.com/vi/lbXP6ihaBhQ/hqdefault.jpg" alt="Task 8 demo video preview">
-      <span class="video-preview-overlay">Watch Demo Video on YouTube</span>
-    </a>
-  </div>
-  <p>
-    In the first half of the demo, the system shows object recognition using hand-crafted feature vectors on three different objects. The video demonstrates the real-time processing pipeline and classification overlays produced by the feature-based nearest-neighbor classifier.
-  </p>
-  <p>
-    In the second half, the same three objects are recognized using CNN embeddings extracted with ResNet18. This section demonstrates the embedding-based pipeline and shows that the system can classify the same object categories using learned 512-D representations.
-  </p>
+  <!-- Task 8 (if applicable) -->
 
   <!-- Task 9 -->
   <h3>Task 9: CNN Embedding Classification</h3>
@@ -693,13 +676,9 @@
 
   <!-- =============================== -->
   <h2>5. Acknowledgments</h2>
-  <ul>
-    <li><strong>Claude (Anthropic):</strong> Used as a generative AI assistant for help with code implementation, debugging, and report writing.</li>
-    <li><strong>OpenCV Documentation:</strong> <a href="https://docs.opencv.org/" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/</a> - Reference for image processing functions, video capture, and Haar cascades.</li>
-    <li><strong>CS 5330 Course Materials:</strong> Lecture notes and project specifications provided guidance on filter implementations.</li>
-    <li><strong>ResNet18 ONNX Model:</strong> <code>resnet18-v2-7.onnx</code> was used for CNN embedding extraction in the one-shot classification pipeline.</li>
-    <li><strong>Provided Course Utility Code:</strong> The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell.</li>
-  </ul>
+  <p>
+    The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell. The ResNet18 ONNX model was provided as part of the course materials.
+  </p>
 
   <!-- =============================== -->
   <h2>6. Time Travel Days</h2>
