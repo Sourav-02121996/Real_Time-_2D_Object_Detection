@@ -128,11 +128,18 @@ Time travel days used: 0
                               ACKNOWLEDGEMENTS
 ================================================================================
 
+- Claude (Anthropic)
+  Used as a generative AI assistant for help with report writing.
+
 - OpenCV Documentation: https://docs.opencv.org/
-  Reference for image processing, connected components, morphology, and DNN APIs.
+  Reference for image processing functions, video capture, and Haar cascades.
 
 - CS 5330 Course Materials
-  Project description and lecture content guided implementation details.
+  Lecture notes and project specifications provided guidance on filter
+  implementations.
+
+- ResNet18 ONNX Model: resnet18-v2-7.onnx
+  Pretrained CNN model used for embedding extraction in Task 9.
 
 - Provided Course Utility Code
   `utilities.cpp` helper functions for object crop preparation and embedding

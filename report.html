@@ -5,93 +5,172 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project 3: Real-time 2-D Object Recognition</title>
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
     body {
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      max-width: 900px;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      max-width: 8.5in;
       margin: 0 auto;
-      padding: 20px;
-      line-height: 1.6;
+      padding: 0.75in;
+      background: #fff;
       color: #333;
     }
     h1 {
-      border-bottom: 2px solid #333;
-      padding-bottom: 10px;
+      font-size: 18pt;
+      text-align: center;
+      margin-bottom: 5px;
+      color: #000;
     }
     h2 {
-      color: #555;
-      margin-top: 40px;
+      font-size: 14pt;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: #000;
+      border-bottom: 1px solid #333;
+      padding-bottom: 3px;
     }
     h3 {
-      color: #666;
+      font-size: 12pt;
+      margin-top: 15px;
+      margin-bottom: 8px;
+      color: #000;
     }
-    .meta {
-      color: #888;
-      font-size: 0.95em;
+    h4 {
+      font-size: 12pt;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      color: #000;
+    }
+    .header-info {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header-info p {
+      margin: 2px 0;
+      text-align: center;
+    }
+    p {
+      margin-bottom: 10px;
+      text-align: justify;
     }
     .gallery {
       display: flex;
+      justify-content: center;
       flex-wrap: wrap;
-      gap: 15px;
+      gap: 10px;
       margin: 15px 0;
     }
     .gallery figure {
-      flex: 0 0 auto;
-      max-width: 300px;
+      flex: 0 1 45%;
+      max-width: 45%;
       margin: 0;
       text-align: center;
     }
     .gallery img {
-      max-width: 100%;
+      width: 100%;
+      height: auto;
       border: 1px solid #ddd;
-      border-radius: 4px;
     }
     .gallery figcaption {
-      font-size: 0.85em;
+      font-style: italic;
+      font-size: 10pt;
       color: #666;
       margin-top: 5px;
     }
     .screenshot {
-      max-width: 500px;
+      max-width: 100%;
+      height: auto;
       border: 1px solid #ddd;
-      border-radius: 4px;
       margin: 10px 0;
     }
+    .video-embed {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid #ddd;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .video-preview-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+      color: #fff;
+      background: #000;
+    }
+    .video-preview-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 12pt;
+      font-weight: 600;
+    }
     code {
-      background: #f4f4f4;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-size: 0.9em;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10pt;
+      background-color: #f5f5f5;
+      padding: 2px 4px;
     }
     pre {
-      background: #f4f4f4;
-      padding: 15px;
-      border-radius: 4px;
+      background-color: #f5f5f5;
+      padding: 10px;
       overflow-x: auto;
+      font-size: 9pt;
+      border: 1px solid #ddd;
+      margin: 10px 0;
     }
     table {
+      width: 100%;
       border-collapse: collapse;
       margin: 15px 0;
     }
     th, td {
-      border: 1px solid #ddd;
-      padding: 8px 12px;
-      text-align: center;
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
     }
     th {
-      background: #f4f4f4;
-      font-weight: 600;
+      background-color: #f0f0f0;
+    }
+    ul {
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #333;
+      margin: 15px 0 20px 0;
+    }
+    .page-break {
+      page-break-before: always;
     }
     @media print {
       body {
-        max-width: 100%;
-        margin: 0;
-        padding: 10px;
-      }
-      .gallery figure {
-        max-width: 200px;
-      }
-      .screenshot {
-        max-width: 400px;
+        padding: 0;
       }
     }
   </style>
@@ -99,17 +178,21 @@
 <body>
 
   <h1>CS 5330 - Pattern Recognition and Computer Vision</h1>
-  <h1>Project 3: Real-time 2-D Object Recognition</h1>
-  <p class="meta"><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
-  <p class="meta"><strong>Date:</strong> February 2026</p>
+  <h1 style="font-size: 16pt;">Project 3: Real-time 2-D Object Recognition</h1>
+  <div class="header-info">
+    <p><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
+    <p><strong>Date:</strong> February 2026</p>
+  </div>
+
+  <hr>
 
   <!-- =============================== -->
   <h2>1. Project Description</h2>
   <p>
-    This project implements a complete real-time 2D object recognition pipeline. The system captures frames (from webcam or static images), applies adaptive thresholding and morphological cleaning, segments objects using connected components, extracts rotation/scale/translation-invariant features, and classifies objects using both hand-crafted nearest-neighbor matching and CNN embedding-based classification.
+    This project delivers an end-to-end real-time 2-D object recognition system for both live webcam streams and static images. The pipeline performs foreground separation, mask refinement, connected-component segmentation, and region-level feature analysis to identify objects under translation, scale, and rotation changes. The system supports two recognition strategies: a hand-crafted feature pipeline with nearest-neighbor classification and a CNN embedding pipeline based on ResNet18.
   </p>
   <p>
-    <strong>From-scratch implementations:</strong> The thresholding module (ISODATA adaptive threshold + custom binary thresholding) and the connected components module (two-pass algorithm with union-find) were implemented entirely from scratch without using OpenCV's built-in equivalents.
+    <strong>From-scratch implementations:</strong> Core modules were implemented manually to demonstrate algorithmic understanding and control over behavior. Specifically, thresholding uses an ISODATA-based adaptive method with a custom pixel-wise binary conversion, and segmentation uses a two-pass connected-components algorithm with union-find equivalence resolution (path compression and union by rank), rather than OpenCV's built-in connected-components routines.
   </p>
 
   <!-- =============================== -->
@@ -494,7 +577,24 @@
   <p><em>Accuracy on this Task-7 evaluation set: 100.0% (17/17).</em></p>
   <p><em>Note: this produces the required 5x5 matrix; in this provided image set, the <code>hairdryer</code> class has 2 images.</em></p>
 
-  <!-- Task 8 (if applicable) -->
+  <!-- Task 8 -->
+  <h3>Task 8: Demo Video</h3>
+  <p>
+    A full demonstration video of the system is included here:
+    <a href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">https://youtu.be/lbXP6ihaBhQ</a>.
+  </p>
+  <div class="video-embed">
+    <a class="video-preview-link" href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">
+      <img src="https://img.youtube.com/vi/lbXP6ihaBhQ/hqdefault.jpg" alt="Task 8 demo video preview">
+      <span class="video-preview-overlay">Watch Demo Video on YouTube</span>
+    </a>
+  </div>
+  <p>
+    In the first half of the demo, the system shows object recognition using hand-crafted feature vectors on three different objects. The video demonstrates the real-time processing pipeline and classification overlays produced by the feature-based nearest-neighbor classifier.
+  </p>
+  <p>
+    In the second half, the same three objects are recognized using CNN embeddings extracted with ResNet18. This section demonstrates the embedding-based pipeline and shows that the system can classify the same object categories using learned 512-D representations.
+  </p>
 
   <!-- Task 9 -->
   <h3>Task 9: CNN Embedding Classification</h3>
@@ -593,9 +693,13 @@
 
   <!-- =============================== -->
   <h2>5. Acknowledgments</h2>
-  <p>
-    The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell. The ResNet18 ONNX model was provided as part of the course materials.
-  </p>
+  <ul>
+    <li><strong>Claude (Anthropic):</strong> Used as a generative AI assistant for help with code implementation, debugging, and report writing.</li>
+    <li><strong>OpenCV Documentation:</strong> <a href="https://docs.opencv.org/" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/</a> - Reference for image processing functions, video capture, and Haar cascades.</li>
+    <li><strong>CS 5330 Course Materials:</strong> Lecture notes and project specifications provided guidance on filter implementations.</li>
+    <li><strong>ResNet18 ONNX Model:</strong> <code>resnet18-v2-7.onnx</code> was used for CNN embedding extraction in the one-shot classification pipeline.</li>
+    <li><strong>Provided Course Utility Code:</strong> The <code>utilities.cpp</code> file (providing <code>getEmbedding()</code> and <code>prepEmbeddingImage()</code>) and the <code>embedding.py</code> reference script were provided by Professor Bruce Maxwell.</li>
+  </ul>
 
   <!-- =============================== -->
   <h2>6. Time Travel Days</h2>
