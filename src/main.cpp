@@ -1,5 +1,14 @@
+/**
+ * @file main.cpp
+ * @brief Application entry point and real-time object recognition pipeline orchestration.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include <iostream>
 #include <string>
+#include <cmath>
+#include <set>
+#include <algorithm>
 #include "opencv2/opencv.hpp"
 #include "thresholding.h"
 #include "morphology.h"
@@ -14,7 +23,128 @@ static const std::string DB_PATH = "data/object_db.csv";
 static const std::string EMB_DB_PATH = "data/embedding_db.csv";
 static const std::string MODEL_PATH = "resnet18-v2-7.onnx";
 static const int MIN_REGION_AREA = 500;
+static const double UNKNOWN_DIST_THRESHOLD = 40.0;
+static const int UNKNOWN_MIN_DB_ENTRIES = 5;
 
+/**
+ * @brief Checks whether a region touches any image border.
+ * @param r Region statistics for the connected component.
+ * @param rows Number of image rows.
+ * @param cols Number of image columns.
+ * @return true if the region touches at least one boundary, otherwise false.
+ */
+static bool touchesBoundary(const RegionStats &r, int rows, int cols) {
+    return (r.minRow <= 0 || r.minCol <= 0 || r.maxRow >= rows - 1 || r.maxCol >= cols - 1);
+}
+
+/**
+ * @brief Selects the best candidate region for classification/training.
+ * @param regions Detected regions in the current frame.
+ * @param rows Number of image rows.
+ * @param cols Number of image columns.
+ * @return Index of the selected region in `regions`, or -1 when no regions exist.
+ */
+static int selectPrimaryRegion(const std::vector<RegionStats> &regions, int rows, int cols) {
+    if (regions.empty()) return -1;
+
+    const double centerX = cols / 2.0;
+    const double centerY = rows / 2.0;
+    const double diag = std::sqrt(static_cast<double>(rows * rows + cols * cols));
+    const double imageArea = static_cast<double>(rows) * static_cast<double>(cols);
+
+    int bestIdx = 0;
+    double bestScore = 1e30;
+    for (size_t i = 0; i < regions.size(); i++) {
+        const RegionStats &r = regions[i];
+        double dx = r.cx - centerX;
+        double dy = r.cy - centerY;
+        double centerNorm = (diag > 0.0) ? std::sqrt(dx * dx + dy * dy) / diag : 1.0;
+        double areaNorm = (imageArea > 0.0) ? static_cast<double>(r.area) / imageArea : 0.0;
+        double boundaryPenalty = touchesBoundary(r, rows, cols) ? 1.0 : 0.0;
+
+        // Lower score is better.
+        double score = centerNorm + boundaryPenalty - 0.7 * areaNorm;
+        if (score < bestScore) {
+            bestScore = score;
+            bestIdx = static_cast<int>(i);
+        }
+    }
+    return bestIdx;
+}
+
+/**
+ * @brief Determines whether classification output should be forced to "unknown."
+ * @param db Feature training database.
+ * @param minDist Nearest-neighbor distance for the current query.
+ * @return true when the distance is above threshold and the DB is sufficiently populated.
+ */
+static bool shouldShowUnknown(const std::vector<TrainingEntry> &db, double minDist) {
+    if (static_cast<int>(db.size()) < UNKNOWN_MIN_DB_ENTRIES) return false;
+
+    std::set<std::string> uniqueLabels;
+    for (const auto &entry : db) uniqueLabels.insert(entry.label);
+    if (uniqueLabels.size() < 2) return false;
+
+    return minDist > UNKNOWN_DIST_THRESHOLD;
+}
+
+/**
+ * @brief Computes text scale for region overlays based on region size.
+ * @param r Region statistics used to estimate visual scale.
+ * @return Font scale factor clamped to a readable range.
+ */
+static double regionTextScale(const RegionStats &r) {
+    double w = std::max(1, r.maxCol - r.minCol + 1);
+    double h = std::max(1, r.maxRow - r.minRow + 1);
+    double diag = std::sqrt(w * w + h * h);
+    return std::clamp(diag / 230.0, 0.85, 3.0);
+}
+
+/**
+ * @brief Draws a predicted label and distance annotation near a region.
+ * @param display Input/output BGR frame used for display.
+ * @param region Region geometry used for text placement.
+ * @param label Predicted class label.
+ * @param dist Distance value associated with the prediction.
+ * @param labelColor Color used for the main class label text.
+ * @return None.
+ */
+static void drawLabelWithDistance(cv::Mat &display, const RegionStats &region,
+                                  const std::string &label, double dist,
+                                  const cv::Scalar &labelColor) {
+    double labelScale = regionTextScale(region);
+    int labelThickness = std::max(1, static_cast<int>(std::round(2.1 * labelScale)));
+    int baseline = 0;
+    cv::Size labelSize = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, labelScale,
+                                         labelThickness, &baseline);
+
+    int x = static_cast<int>(std::round(region.cx - 0.5 * labelSize.width));
+    int y = static_cast<int>(std::round(region.cy - 0.2 * (region.maxRow - region.minRow + 1)));
+    x = std::clamp(x, 5, std::max(5, display.cols - labelSize.width - 5));
+    y = std::clamp(y, labelSize.height + 5, std::max(labelSize.height + 5, display.rows - 30));
+
+    cv::putText(display, label, cv::Point(x, y), cv::FONT_HERSHEY_SIMPLEX,
+                labelScale, labelColor, labelThickness);
+
+    std::string distStr = "d=" + std::to_string(dist).substr(0, 6);
+    double distScale = std::clamp(labelScale * 0.78, 0.6, 2.1);
+    int distThickness = std::max(1, static_cast<int>(std::round(1.7 * distScale)));
+    cv::Size distSize = cv::getTextSize(distStr, cv::FONT_HERSHEY_SIMPLEX, distScale,
+                                        distThickness, &baseline);
+    int dx = static_cast<int>(std::round(region.cx - 0.5 * distSize.width));
+    int dy = y + static_cast<int>(std::round(28.0 * distScale));
+    dx = std::clamp(dx, 5, std::max(5, display.cols - distSize.width - 5));
+    dy = std::clamp(dy, distSize.height + 5, std::max(distSize.height + 5, display.rows - 5));
+    cv::putText(display, distStr, cv::Point(dx, dy), cv::FONT_HERSHEY_SIMPLEX,
+                distScale, cv::Scalar(220, 220, 220), distThickness);
+}
+
+/**
+ * @brief Runs webcam/image processing, display, training, and recognition loops.
+ * @param argc Number of command-line arguments.
+ * @param argv Command-line argument list (`argv[1]` may be an image path).
+ * @return 0 on normal exit, negative value on initialization failure.
+ */
 int main(int argc, char *argv[]) {
     // Determine input source: image file or webcam
     cv::Mat staticImage;
@@ -89,6 +219,7 @@ int main(int argc, char *argv[]) {
         for (const auto &reg : regions) {
             features.push_back(computeFeatures(labels, cleaned, reg));
         }
+        int primaryIdx = selectPrimaryRegion(regions, frame.rows, frame.cols);
 
         // Determine display
         cv::Mat display;
@@ -111,43 +242,44 @@ int main(int argc, char *argv[]) {
                 // Label with feature info
                 std::string info = "fill:" + std::to_string(features[i].percentFilled).substr(0, 4)
                                  + " ar:" + std::to_string(features[i].aspectRatio).substr(0, 4);
+                double infoScale = std::clamp(regionTextScale(regions[i]) * 0.65, 0.55, 1.8);
+                int infoThickness = std::max(1, static_cast<int>(std::round(1.8 * infoScale)));
                 cv::putText(display, info,
                             cv::Point((int)regions[i].cx - 40, (int)regions[i].cy - 20),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.4, cv::Scalar(255, 255, 255), 1);
+                            cv::FONT_HERSHEY_SIMPLEX, infoScale, cv::Scalar(255, 255, 255), infoThickness);
             }
         } else if (displayMode == 'c') {
             display = frame.clone();
-            for (int i = 0; i < numRegions; i++) {
+            if (primaryIdx >= 0 && primaryIdx < numRegions) {
                 double dist;
-                std::string label = classifyNearest(features[i], trainingDB, dist);
-                drawOrientedBBox(display, regions[i], features[i], cv::Scalar(0, 255, 0));
-                cv::putText(display, label,
-                            cv::Point((int)regions[i].cx - 30, (int)regions[i].cy - 10),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(0, 255, 0), 2);
-                std::string distStr = "d=" + std::to_string(dist).substr(0, 5);
-                cv::putText(display, distStr,
-                            cv::Point((int)regions[i].cx - 30, (int)regions[i].cy + 15),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.4, cv::Scalar(200, 200, 200), 1);
+                std::string label = classifyNearest(features[primaryIdx], trainingDB, dist);
+                if (shouldShowUnknown(trainingDB, dist)) {
+                    label = "unknown";
+                }
+                drawOrientedBBox(display, regions[primaryIdx], features[primaryIdx], cv::Scalar(0, 255, 0));
+                drawLabelWithDistance(display, regions[primaryIdx], label, dist, cv::Scalar(0, 255, 0));
             }
         } else if (displayMode == 'e') {
             display = frame.clone();
-            for (int i = 0; i < numRegions; i++) {
-                cv::Mat emb = computeEmbedding(frame, regions[i], features[i], net);
+            if (primaryIdx >= 0 && primaryIdx < numRegions) {
+                cv::Mat emb = computeEmbedding(frame, regions[primaryIdx], features[primaryIdx], net);
                 if (emb.empty()) continue;
                 double dist;
                 std::string label = classifyByEmbedding(emb, embeddingDB, dist);
-                drawOrientedBBox(display, regions[i], features[i], cv::Scalar(255, 0, 255));
-                cv::putText(display, label,
-                            cv::Point((int)regions[i].cx - 30, (int)regions[i].cy - 10),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(255, 0, 255), 2);
+                drawOrientedBBox(display, regions[primaryIdx], features[primaryIdx], cv::Scalar(255, 0, 255));
+                drawLabelWithDistance(display, regions[primaryIdx], label, dist, cv::Scalar(255, 0, 255));
             }
         }
 
         // Show region count
+        double hudScale = std::clamp(std::min(frame.rows, frame.cols) / 820.0, 0.75, 2.1);
+        int hudThickness = std::max(1, static_cast<int>(std::round(2.4 * hudScale)));
         cv::putText(display, "Regions: " + std::to_string(numRegions),
-                    cv::Point(10, 25), cv::FONT_HERSHEY_SIMPLEX, 0.6, cv::Scalar(0, 255, 0), 2);
+                    cv::Point(10, static_cast<int>(std::round(30 * hudScale))),
+                    cv::FONT_HERSHEY_SIMPLEX, hudScale, cv::Scalar(0, 255, 0), hudThickness);
         cv::putText(display, std::string("Mode: ") + displayMode,
-                    cv::Point(10, 50), cv::FONT_HERSHEY_SIMPLEX, 0.6, cv::Scalar(0, 255, 0), 2);
+                    cv::Point(10, static_cast<int>(std::round(65 * hudScale))),
+                    cv::FONT_HERSHEY_SIMPLEX, hudScale, cv::Scalar(0, 255, 0), hudThickness);
 
         cv::imshow(windowTitle, display);
 
@@ -161,18 +293,13 @@ int main(int argc, char *argv[]) {
             displayMode = ch;
             std::cout << "Display mode: " << ch << std::endl;
         } else if (ch == 'n') {
-            // Train: add largest region to feature DB
-            if (numRegions > 0) {
-                // Find largest region
-                int bestIdx = 0;
-                for (int i = 1; i < numRegions; i++) {
-                    if (regions[i].area > regions[bestIdx].area) bestIdx = i;
-                }
+            // Train: add primary region to feature DB
+            if (primaryIdx >= 0 && primaryIdx < numRegions) {
                 std::string label = promptForLabel();
                 if (!label.empty()) {
                     TrainingEntry entry;
                     entry.label = label;
-                    entry.features = features[bestIdx];
+                    entry.features = features[primaryIdx];
                     appendTrainingEntry(DB_PATH, entry);
                     trainingDB.push_back(entry);
                     std::cout << "Added '" << label << "' to feature DB (" << trainingDB.size() << " entries)" << std::endl;
@@ -181,13 +308,9 @@ int main(int argc, char *argv[]) {
                 std::cout << "No regions detected to train on." << std::endl;
             }
         } else if (ch == 'N') {
-            // Train: add largest region to embedding DB
-            if (numRegions > 0 && !net.empty()) {
-                int bestIdx = 0;
-                for (int i = 1; i < numRegions; i++) {
-                    if (regions[i].area > regions[bestIdx].area) bestIdx = i;
-                }
-                cv::Mat emb = computeEmbedding(frame, regions[bestIdx], features[bestIdx], net);
+            // Train: add primary region to embedding DB
+            if (primaryIdx >= 0 && primaryIdx < numRegions && !net.empty()) {
+                cv::Mat emb = computeEmbedding(frame, regions[primaryIdx], features[primaryIdx], net);
                 if (!emb.empty()) {
                     std::string label = promptForLabel();
                     if (!label.empty()) {

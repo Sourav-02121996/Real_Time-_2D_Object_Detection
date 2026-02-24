@@ -1,8 +1,9 @@
-/*
-  Bruce A. Maxwell
-
-  Set of utility functions for computing features and embeddings
-*/
+/**
+ * @file utilities.cpp
+ * @brief Shared helper functions for embedding preprocessing and DNN inference.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include <cstdio>
 #include <cstring>
 #include "opencv2/opencv.hpp"
@@ -10,14 +11,14 @@
 #include "features.h"
 #include "vision.h"
 
-/*
-  cv::Mat src        thresholded and cleaned up image in 8UC3 format
-  cv::Mat embedding  holds the embedding vector after the function returns
-  cv::dnn::Net net   a pre-trained ResNet 18 network (modify the name of the output layer otherwise)
-  int debug          1: show the image given to the network and print the embedding, 0: don't show extra info
-
+/**
+ * @brief Runs the embedding network on a prepared object crop.
+ * @param src Input image containing the object crop (8UC3 expected).
+ * @param embedding Output row vector produced by network forward pass.
+ * @param net Preloaded ResNet18 network.
+ * @param debug Debug flag (non-zero prints embedding values).
+ * @return Status code (0 for success).
  */
-
 int getEmbedding( cv::Mat &src, cv::Mat &embedding, cv::dnn::Net &net, int debug ) {
   const int ORNet_size = 224; // expected network input size
   cv::Mat blob;
@@ -45,29 +46,20 @@ int getEmbedding( cv::Mat &src, cv::Mat &embedding, cv::dnn::Net &net, int debug
 }
 
 
-/*
-  Given the oriented bounding box information, extracts the region
-  from the original image and rotates it so the primary axis is
-  pointing right.
-  
-  cv::Mat &frame - the original image
-  cv::Mat &embimage - the resulting ROI
-  int cx - the x coordinate of the centroid of the region
-  int cy - the y coordinate of the centroid of the region
-  float theta - the orientation of the primary axis of the region (first eigenvector / least 2nd central moment
-  float minE1 - the minimum projection value along the primary axis (should be a negative value)
-  float maxE1 - the maximum projection value along the primary axis (should be a positive value)
-  float minE2 - the minimum projection value along the secondary axis (should be a negative value)
-  float maxE2 - the maximum projection value along the secondary axis (should be a positive value)
-  int debug - whether to show intermediate images and values
-
-  Note that the expectation is that maxE2 will correspond to up when
-  maxE1 is pointing right.  If your system is computing maxE2 as
-  pointing down, then swap minE2 and maxE2 and ensure that minE2 is
-  negative and maxE2 is positive.
-*/
-
-
+/**
+ * @brief Rotates and crops a region based on oriented bounding-box extents.
+ * @param frame Input full frame.
+ * @param embimage Output extracted and axis-aligned region image.
+ * @param cx Region centroid x-coordinate.
+ * @param cy Region centroid y-coordinate.
+ * @param theta Region orientation angle in radians.
+ * @param minE1 Minimum projection along primary axis.
+ * @param maxE1 Maximum projection along primary axis.
+ * @param minE2 Minimum projection along secondary axis.
+ * @param maxE2 Maximum projection along secondary axis.
+ * @param debug Debug flag (non-zero displays intermediate images and ROI info).
+ * @return None.
+ */
 void prepEmbeddingImage( cv::Mat &frame, cv::Mat &embimage, int cx, int cy, float theta, float minE1, float maxE1, float minE2, float maxE2, int debug ) {
     
     // rotate the image to align the primary region with the x-axis

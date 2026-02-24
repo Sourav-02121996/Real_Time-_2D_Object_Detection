@@ -1,8 +1,16 @@
+/**
+ * @file morphology.cpp
+ * @brief Morphological cleanup operations for binary segmentation masks.
+ * @author Joseph Defendre
+ * @author Sourav Das
+ */
 #include "morphology.h"
 
-// Clean binary image using morphological operations (OpenCV allowed here)
-// OPEN (erode then dilate) removes small noise
-// CLOSE (dilate then erode) fills small holes
+/**
+ * @brief Applies opening then closing to reduce speckle noise and fill small holes.
+ * @param binary Input binary image.
+ * @return Cleaned binary image.
+ */
 cv::Mat cleanBinary(const cv::Mat &binary) {
     cv::Mat cleaned;
     cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));

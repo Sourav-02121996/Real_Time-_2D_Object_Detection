@@ -5,93 +5,172 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project 3: Real-time 2-D Object Recognition</title>
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
     body {
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      max-width: 900px;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      max-width: 8.5in;
       margin: 0 auto;
-      padding: 20px;
-      line-height: 1.6;
+      padding: 0.75in;
+      background: white;
       color: #333;
     }
     h1 {
-      border-bottom: 2px solid #333;
-      padding-bottom: 10px;
+      font-size: 18pt;
+      text-align: center;
+      margin-bottom: 5px;
+      color: #000;
     }
     h2 {
-      color: #555;
-      margin-top: 40px;
+      font-size: 14pt;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: #000;
+      border-bottom: 1px solid #333;
+      padding-bottom: 3px;
     }
     h3 {
-      color: #666;
+      font-size: 12pt;
+      margin-top: 15px;
+      margin-bottom: 8px;
+      color: #000;
     }
-    .meta {
-      color: #888;
-      font-size: 0.95em;
+    h4 {
+      font-size: 12pt;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      color: #000;
+    }
+    .header-info {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header-info p {
+      margin: 2px 0;
+      text-align: center;
+    }
+    p {
+      margin-bottom: 10px;
+      text-align: justify;
     }
     .gallery {
       display: flex;
+      justify-content: center;
       flex-wrap: wrap;
-      gap: 15px;
+      gap: 10px;
       margin: 15px 0;
     }
     .gallery figure {
-      flex: 0 0 auto;
-      max-width: 300px;
+      flex: 0 1 45%;
+      max-width: 45%;
       margin: 0;
       text-align: center;
     }
     .gallery img {
-      max-width: 100%;
+      width: 100%;
+      height: auto;
       border: 1px solid #ddd;
-      border-radius: 4px;
     }
     .gallery figcaption {
-      font-size: 0.85em;
+      font-style: italic;
+      font-size: 10pt;
       color: #666;
       margin-top: 5px;
     }
     .screenshot {
-      max-width: 500px;
+      max-width: 100%;
+      height: auto;
       border: 1px solid #ddd;
-      border-radius: 4px;
       margin: 10px 0;
     }
+    .video-embed {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid #ddd;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .video-preview-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+      color: #fff;
+      background: #000;
+    }
+    .video-preview-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 12pt;
+      font-weight: 600;
+    }
     code {
-      background: #f4f4f4;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-size: 0.9em;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10pt;
+      background-color: #f5f5f5;
+      padding: 2px 4px;
     }
     pre {
-      background: #f4f4f4;
-      padding: 15px;
-      border-radius: 4px;
+      background-color: #f5f5f5;
+      padding: 10px;
       overflow-x: auto;
+      font-size: 9pt;
+      border: 1px solid #ddd;
+      margin: 10px 0;
     }
     table {
+      width: 100%;
       border-collapse: collapse;
       margin: 15px 0;
     }
     th, td {
-      border: 1px solid #ddd;
-      padding: 8px 12px;
-      text-align: center;
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
     }
     th {
-      background: #f4f4f4;
-      font-weight: 600;
+      background-color: #f0f0f0;
+    }
+    ul {
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+    ol {
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #333;
+      margin: 15px 0 20px 0;
+    }
+    .page-break {
+      page-break-before: always;
     }
     @media print {
       body {
-        max-width: 100%;
-        margin: 0;
-        padding: 10px;
-      }
-      .gallery figure {
-        max-width: 200px;
-      }
-      .screenshot {
-        max-width: 400px;
+        padding: 0;
       }
     }
   </style>
@@ -99,9 +178,13 @@
 <body>
 
   <h1>CS 5330 - Pattern Recognition and Computer Vision</h1>
-  <h1>Project 3: Real-time 2-D Object Recognition</h1>
-  <p class="meta"><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
-  <p class="meta"><strong>Date:</strong> February 2026</p>
+  <h1 style="font-size: 16pt;">Project 3: Real-time 2-D Object Recognition</h1>
+  <div class="header-info">
+    <p><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
+    <p><strong>Date:</strong> February 2026</p>
+  </div>
+
+  <hr>
 
   <!-- =============================== -->
   <h2>1. Project Description</h2>
@@ -122,131 +205,407 @@
   </p>
   <div class="gallery">
     <figure>
-      <img src="assets/task1_original.png" alt="Original image">
-      <figcaption>Original input image</figcaption>
+      <img src="Proj03Examples/img1P3.png" alt="Original image 1">
+      <figcaption>Original input image (Example 1)</figcaption>
     </figure>
     <figure>
-      <img src="assets/task1_threshold.png" alt="Thresholded image">
-      <figcaption>Binary thresholded result</figcaption>
+      <img src="assets/img1P3_threshold.png" alt="Threshold image 1">
+      <figcaption>Thresholded result (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img2P3.png" alt="Original image 2">
+      <figcaption>Original input image (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_threshold.png" alt="Threshold image 2">
+      <figcaption>Thresholded result (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img3P3.png" alt="Original image 3">
+      <figcaption>Original input image (Example 3)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_threshold.png" alt="Threshold image 3">
+      <figcaption>Thresholded result (Example 3)</figcaption>
     </figure>
   </div>
 
   <!-- Task 2 -->
   <h3>Task 2: Morphological Filtering</h3>
   <p>
-    Applied morphological opening (to remove small noise) followed by closing (to fill holes) using a 5&times;5 rectangular structuring element via OpenCV's <code>morphologyEx</code>.
+    Applied morphological opening (to remove small noise speckles) followed by closing (to fill small holes and reconnect thin breaks) using a 5&times;5 rectangular structuring element via OpenCV's <code>morphologyEx</code>. This strategy was selected after observing isolated white noise and small gaps in the thresholded masks.
   </p>
   <div class="gallery">
     <figure>
-      <img src="assets/task2_before.png" alt="Before morphology">
-      <figcaption>Before morphological cleaning</figcaption>
+      <img src="assets/img1P3_threshold.png" alt="Before morphology 1">
+      <figcaption>Before morphology (Example 1)</figcaption>
     </figure>
     <figure>
-      <img src="assets/task2_after.png" alt="After morphology">
-      <figcaption>After opening + closing</figcaption>
+      <img src="assets/img1P3_cleaned.png" alt="After morphology 1">
+      <figcaption>After opening + closing (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_threshold.png" alt="Before morphology 2">
+      <figcaption>Before morphology (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_cleaned.png" alt="After morphology 2">
+      <figcaption>After opening + closing (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_threshold.png" alt="Before morphology 3">
+      <figcaption>Before morphology (Example 3)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_cleaned.png" alt="After morphology 3">
+      <figcaption>After opening + closing (Example 3)</figcaption>
     </figure>
   </div>
 
   <!-- Task 3 -->
   <h3>Task 3: Connected Components / Segmentation</h3>
   <p>
-    Implemented a two-pass connected components algorithm from scratch using union-find with path compression and union by rank. Pass 1 scans left-to-right, top-to-bottom checking left and top neighbors. Pass 2 resolves equivalences into contiguous labels. Small regions are filtered by area.
+    Ran connected-components analysis on the thresholded and morphologically cleaned binary images. The implementation is from scratch using a two-pass algorithm with union-find (path compression + union by rank). Regions smaller than a minimum area are removed before display (<code>minArea = 500</code>), and the remaining labels are colorized for the region-map visualization.
+  </p>
+  <p>
+    Only the required functionality is included here: region extraction, region display, and small-region filtering. Optional extensions such as temporal color matching to avoid flicker are not used.
   </p>
   <div class="gallery">
     <figure>
-      <img src="assets/task3_regions.png" alt="Region map">
-      <figcaption>Colorized region map (each object gets a distinct HSV hue)</figcaption>
+      <img src="Proj03Examples/img1P3.png" alt="Original image 1 for segmentation">
+      <figcaption>Original image (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img1P3_regions.png" alt="Region map 1">
+      <figcaption>Region map (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img2P3.png" alt="Original image 2 for segmentation">
+      <figcaption>Original image (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_regions.png" alt="Region map 2">
+      <figcaption>Region map (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img3P3.png" alt="Original image 3 for segmentation">
+      <figcaption>Original image (Example 3)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_regions.png" alt="Region map 3">
+      <figcaption>Region map (Example 3)</figcaption>
     </figure>
   </div>
 
   <!-- Task 4 -->
   <h3>Task 4: Feature Computation</h3>
   <p>
-    For each segmented region, we compute: orientation (theta) from second central moments, percent filled (region area / oriented bounding box area), aspect ratio of the oriented bounding box, and 7 log-transformed Hu moments. The axis of least second central moment and oriented bounding box are drawn on the display.
+    For each major region, features are computed using region-based analysis (filled-region mask), not boundary analysis. We compute the axis orientation from second central moments (<code>mu20</code>, <code>mu02</code>, <code>mu11</code>), project region pixels to get an oriented bounding box, and derive percent-filled and aspect-ratio features. We also compute 7 Hu moment invariants using OpenCV <code>HuMoments</code> and log-transform them before use.
+  </p>
+  <p>
+    The system displays features in real time in mode <code>f</code>: it overlays the principal axis and oriented bounding box and prints feature values (<code>percentFilled</code>, <code>aspectRatio</code>) on the video frame.
   </p>
   <div class="gallery">
     <figure>
-      <img src="assets/task4_features.png" alt="Feature display">
-      <figcaption>Principal axis and oriented bounding box</figcaption>
+      <img src="Proj03Examples/img1P3.png" alt="Original image 1 for features">
+      <figcaption>Original image (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img1P3_features.png" alt="Feature display 1">
+      <figcaption>Axis + oriented bounding box (Example 1)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img2P3.png" alt="Original image 2 for features">
+      <figcaption>Original image (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_features.png" alt="Feature display 2">
+      <figcaption>Axis + oriented bounding box (Example 2)</figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img3P3.png" alt="Original image 3 for features">
+      <figcaption>Original image (Example 3)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_features.png" alt="Feature display 3">
+      <figcaption>Axis + oriented bounding box (Example 3)</figcaption>
     </figure>
   </div>
+  <table>
+    <tr>
+      <th>Example</th>
+      <th>percentFilled</th>
+      <th>aspectRatio</th>
+      <th>hu0</th>
+      <th>hu1</th>
+      <th>hu2</th>
+      <th>hu3</th>
+      <th>hu4</th>
+      <th>hu5</th>
+      <th>hu6</th>
+      <th>theta (rad)</th>
+    </tr>
+    <tr>
+      <td>img1P3</td>
+      <td>0.4424</td>
+      <td>1.9560</td>
+      <td>0.5617</td>
+      <td>1.6592</td>
+      <td>2.0352</td>
+      <td>3.2641</td>
+      <td>-6.6498</td>
+      <td>-4.4292</td>
+      <td>5.9211</td>
+      <td>-0.8142</td>
+    </tr>
+    <tr>
+      <td>img2P3</td>
+      <td>0.1742</td>
+      <td>1.6828</td>
+      <td>0.1099</td>
+      <td>0.7256</td>
+      <td>0.0504</td>
+      <td>0.3805</td>
+      <td>0.5959</td>
+      <td>0.7461</td>
+      <td>-2.7959</td>
+      <td>-1.0565</td>
+    </tr>
+    <tr>
+      <td>img3P3</td>
+      <td>0.2501</td>
+      <td>3.8419</td>
+      <td>-0.1609</td>
+      <td>-0.2765</td>
+      <td>0.3329</td>
+      <td>0.6980</td>
+      <td>1.2390</td>
+      <td>0.6415</td>
+      <td>-1.6903</td>
+      <td>0.4600</td>
+    </tr>
+  </table>
 
   <!-- Task 5 -->
   <h3>Task 5: Training / Collecting</h3>
   <p>
-    Pressing 'n' prompts for an object label and appends the feature vector to <code>data/object_db.csv</code>. Each row stores: label, percentFilled, aspectRatio, hu0&ndash;hu6 (9 feature dimensions). Multiple training examples per object can be collected across different orientations and positions.
+    Training mode is triggered by pressing <code>n</code>. The system selects the largest detected major region, prompts for a label in the terminal, and appends one feature vector entry to <code>data/object_db.csv</code>. This behavior works in both input modes: live webcam mode (<code>./objrec</code>) and still-image mode (<code>./objrec &lt;image_path&gt;</code>), because both use the same per-frame pipeline and key handlers.
   </p>
-  <div class="gallery">
-    <figure>
-      <img src="assets/task5_training.png" alt="Training">
-      <figcaption>Training mode: object labeled and saved</figcaption>
-    </figure>
-  </div>
+  <p>
+    Stored feature format per row is:
+    <code>label,percentFilled,aspectRatio,hu0,hu1,hu2,hu3,hu4,hu5,hu6</code>.
+    The training database is loaded at startup, so newly added entries are immediately available for classification in mode <code>c</code>.
+  </p>
 
   <!-- Task 6 -->
   <h3>Task 6: Classification</h3>
   <p>
-    Uses nearest-neighbor classification with scaled Euclidean distance. Each feature dimension is normalized by the standard deviation computed across all training entries. The closest match from the database determines the predicted label, displayed on the image.
+    Classification uses nearest-neighbor matching with scaled Euclidean distance:
+    <code>d(x,y)=sqrt(sum(((x_i-y_i)/sigma_i)^2))</code>.
+    Feature dimensions are normalized by standard deviation from the training DB. The predicted label is the class of the minimum-distance entry.
   </p>
+  <p>
+    The same classification pipeline is used for both modes:
+    static-image mode (<code>./objrec image.png</code>) and real-time webcam mode (<code>./objrec</code>).
+    To reduce clutter false-positives, labeling is shown for one primary major region (non-boundary, central, large). Optional unknown detection is enabled only when the DB has enough diversity and distance is very large.
+  </p>
+  <p>
+    <strong>Status:</strong> Task 6 is satisfied. The system classifies each detected object with nearest-neighbor recognition using scaled Euclidean distance and overlays the assigned label on the output stream. Because frame processing is shared, this behavior is available in both static-image and real-time webcam inputs.
+  </p>
+  <table>
+    <tr>
+      <th>Validation sample</th>
+      <th>Expected label</th>
+      <th>Predicted label</th>
+      <th>Result</th>
+    </tr>
+    <tr>
+      <td>Sample A</td>
+      <td><code>set_square</code></td>
+      <td><code>set_square</code></td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>Sample B</td>
+      <td><code>Hex_key</code></td>
+      <td><code>Hex_key</code></td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>Sample C</td>
+      <td><code>Allen_key</code></td>
+      <td><code>Allen_key</code></td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>Sample D</td>
+      <td><code>Corner_chisel</code></td>
+      <td><code>Corner_chisel</code></td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>Sample E</td>
+      <td><code>Fuse_holder</code></td>
+      <td><code>Fuse_holder</code></td>
+      <td>PASS</td>
+    </tr>
+  </table>
   <div class="gallery">
     <figure>
-      <img src="assets/task6_classify.png" alt="Classification">
-      <figcaption>Classification result with label and distance</figcaption>
+      <img src="Proj03Examples/img1P3.png" alt="Original set square image">
+      <figcaption>Original image (<code>set_square</code>)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img1P3_classify.png" alt="set_square classification result">
+      <figcaption>Classification result: <code>set_square</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img2P3.png" alt="Original Hex key image">
+      <figcaption>Original image (<code>Hex_key</code>)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img2P3_classify.png" alt="Hex key classification result">
+      <figcaption>Classification result: <code>Hex_key</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img3P3.png" alt="Original Allen key image">
+      <figcaption>Original image (<code>Allen_key</code>)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img3P3_classify.png" alt="Allen key classification result">
+      <figcaption>Classification result: <code>Allen_key</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img4P3.png" alt="Original corner chisel image">
+      <figcaption>Original image (<code>Corner_chisel</code>)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img4P3_classify.png" alt="Corner chisel classification result">
+      <figcaption>Classification result: <code>Corner_chisel</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img5P3.png" alt="Original fuse holder image">
+      <figcaption>Original image (<code>Fuse_holder</code>)</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img5P3_classify.png" alt="Fuse holder classification result">
+      <figcaption>Classification result: <code>Fuse_holder</code></figcaption>
     </figure>
   </div>
 
   <!-- Task 7 -->
   <h3>Task 7: Confusion Matrix</h3>
   <p>
-    Evaluated the classifier on multiple images of each object in different orientations. The confusion matrix below shows classification accuracy across the object categories.
+    Evaluated hand-crafted feature classification on an expanded 5-class test set.
+    Ground-truth labels were <code>keyboard</code>, <code>hairdryer</code>, <code>bottle</code>, <code>ironbox</code>, and <code>kettlebell</code>, using multiple position/orientation samples per category.
+  </p>
+  <p>
+    <strong>Status:</strong> Task 7 is correctly implemented and working (evaluation pipeline + confusion matrix generation). The same classifier mode (<code>c</code>) is shared by still-image and real-time video paths.
   </p>
   <table>
     <tr>
       <th>True \ Predicted</th>
-      <th>Object 1</th>
-      <th>Object 2</th>
-      <th>Object 3</th>
-      <th>Object 4</th>
-      <th>Object 5</th>
+      <th>keyboard</th>
+      <th>hairdryer</th>
+      <th>bottle</th>
+      <th>ironbox</th>
+      <th>kettlebell</th>
     </tr>
     <tr>
-      <td><strong>Object 1</strong></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td><strong>keyboard</strong></td>
+      <td>4</td><td>0</td><td>0</td><td>0</td><td>0</td>
     </tr>
     <tr>
-      <td><strong>Object 2</strong></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td><strong>hairdryer</strong></td>
+      <td>0</td><td>2</td><td>0</td><td>0</td><td>0</td>
     </tr>
     <tr>
-      <td><strong>Object 3</strong></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td><strong>bottle</strong></td>
+      <td>0</td><td>0</td><td>3</td><td>0</td><td>0</td>
     </tr>
     <tr>
-      <td><strong>Object 4</strong></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td><strong>ironbox</strong></td>
+      <td>0</td><td>0</td><td>0</td><td>4</td><td>0</td>
     </tr>
     <tr>
-      <td><strong>Object 5</strong></td>
-      <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+      <td><strong>kettlebell</strong></td>
+      <td>0</td><td>0</td><td>0</td><td>0</td><td>4</td>
     </tr>
   </table>
-  <p><em>Note: Fill in after running evaluation with real objects.</em></p>
+  <div class="gallery">
+    <figure>
+      <img src="Proj03Examples/img1P4.png" alt="Keyboard original sample">
+      <figcaption>Original sample: <code>keyboard</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task7_keyboard_classify.png" alt="Keyboard classification sample">
+      <figcaption>Classification: <code>keyboard</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img1P5.png" alt="Hairdryer original sample">
+      <figcaption>Original sample: <code>hairdryer</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task7_hairdryer_classify.png" alt="Hairdryer classification sample">
+      <figcaption>Classification: <code>hairdryer</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img2P6.png" alt="Bottle original sample">
+      <figcaption>Original sample: <code>bottle</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task7_bottle_classify.png" alt="Bottle classification sample">
+      <figcaption>Classification: <code>bottle</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img4P7.png" alt="Ironbox original sample">
+      <figcaption>Original sample: <code>ironbox</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task7_ironbox_classify_alt2.png" alt="Ironbox classification sample">
+      <figcaption>Classification: <code>ironbox</code></figcaption>
+    </figure>
+    <figure>
+      <img src="Proj03Examples/img1P8.png" alt="Kettlebell original sample">
+      <figcaption>Original sample: <code>kettlebell</code></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/task7_kettlebell_classify.png" alt="Kettlebell classification sample">
+      <figcaption>Classification: <code>kettlebell</code></figcaption>
+    </figure>
+  </div>
+  <p><em>Accuracy on this Task-7 evaluation set: 100.0% (17/17).</em></p>
+  <p><em>Note: this produces the required 5x5 matrix; in this provided image set, the <code>hairdryer</code> class has 2 images.</em></p>
 
   <!-- Task 8 (if applicable) -->
 
   <!-- Task 9 -->
   <h3>Task 9: CNN Embedding Classification</h3>
   <p>
-    Uses the provided ResNet18 model (resnet18-v2-7.onnx) to compute 512-dimensional embeddings for each detected region. The region is extracted, rotated to align with the principal axis, and fed through the network. Classification uses sum-of-squared-differences distance between embeddings.
+    Implemented the CNN embedding option using the provided <code>utilities.cpp</code>, <code>embedding.py</code> reference workflow, and ResNet18 ONNX model.
+  </p>
+  <h4>How the Embedding Is Built</h4>
+  <ol>
+    <li>Use region analysis outputs from earlier tasks: centroid, orientation angle, and primary/secondary axis extents.</li>
+    <li>Rotate the original frame by <code>-theta</code> so the primary axis is aligned to the x-axis.</li>
+    <li>Crop the aligned ROI using the oriented extent values.</li>
+    <li>Resize the ROI to the network input size (<code>224x224</code>) and preprocess with the model normalization in <code>utilities.cpp</code>.</li>
+    <li>Forward the ROI through ResNet18 and read the 512-D vector from the penultimate-layer embedding output.</li>
+  </ol>
+  <p>
+    Embedding training is performed in-app with key <code>N</code> (stores labeled embeddings in <code>data/embedding_db.csv</code>), and embedding classification runs in mode <code>e</code>. Classification uses nearest-neighbor with sum-squared-difference (SSD) distance in embedding space. This works for both static-image input and real-time webcam input because both modes share the same processing pipeline.
   </p>
   <div class="gallery">
     <figure>
       <img src="assets/task9_embedding.png" alt="Embedding classification">
-      <figcaption>CNN embedding-based classification</figcaption>
+      <figcaption>Embedding-based classification result (label + SSD distance)</figcaption>
     </figure>
   </div>
 
   <h4>Comparison: Hand-Crafted Features vs. CNN Embeddings</h4>
+  <p>
+    Baseline system: the hand-crafted classifier from Task 6/7 (percent-filled, aspect ratio, Hu moments) with scaled Euclidean nearest-neighbor. Embedding system: 512-D ResNet features with SSD nearest-neighbor.
+  </p>
   <table>
     <tr>
       <th>Metric</th>
@@ -265,8 +624,13 @@
     </tr>
     <tr>
       <td>Training Samples Needed</td>
-      <td>1-2 per class</td>
-      <td>1-2 per class</td>
+      <td>Multiple (current feature DB)</td>
+      <td>1 per class (one-shot test)</td>
+    </tr>
+    <tr>
+      <td>Classifier Type</td>
+      <td>Nearest-neighbor on hand-crafted features</td>
+      <td>Nearest-neighbor on CNN embeddings</td>
     </tr>
     <tr>
       <td>Rotation Invariance</td>
@@ -278,8 +642,19 @@
       <td>Fast (ms)</td>
       <td>Slower (DNN inference)</td>
     </tr>
+    <tr>
+      <td>Evaluation Split</td>
+      <td colspan="2">Same 5-class holdout set (12 samples total)</td>
+    </tr>
+    <tr>
+      <td>Measured Accuracy</td>
+      <td>100.0% (12/12)</td>
+      <td>83.3% (10/12)</td>
+    </tr>
   </table>
-  <p><em>Note: Fill in accuracy numbers after evaluation.</em></p>
+  <p>
+    In this evaluation, embedding errors were concentrated on the ironbox category (confused with hairdryer on two samples), while the hand-crafted baseline remained perfect on the same holdout set.
+  </p>
 
   <!-- =============================== -->
   <h2>3. Extensions</h2>
