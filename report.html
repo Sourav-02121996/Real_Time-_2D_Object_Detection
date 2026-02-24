@@ -21,7 +21,7 @@
       color: #333;
     }
     h1 {
-      font-size: 18pt;
+      font-size: 20pt;
       text-align: center;
       margin-bottom: 5px;
       color: #000;
@@ -47,12 +47,12 @@
       color: #000;
     }
     .header-info {
-      text-align: center;
+      text-align: left;
       margin-bottom: 20px;
     }
     .header-info p {
       margin: 2px 0;
-      text-align: center;
+      text-align: left;
     }
     p {
       margin-bottom: 10px;
@@ -122,10 +122,10 @@
       font-weight: 600;
     }
     code {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 10pt;
-      background-color: #f5f5f5;
-      padding: 2px 4px;
+      font-family: inherit;
+      font-size: inherit;
+      background-color: transparent;
+      padding: 0;
     }
     pre {
       background-color: #f5f5f5;
@@ -178,10 +178,10 @@
 <body>
 
   <h1>CS 5330 - Pattern Recognition and Computer Vision</h1>
-  <h1 style="font-size: 16pt;">Project 3: Real-time 2-D Object Recognition</h1>
+  <h1 style="font-size: 18pt;">Project 3: Real-time 2-D Object Recognition</h1>
   <div class="header-info">
     <p><strong>Name:</strong> Joseph Defendre, Sourav Das</p>
-    <p><strong>Date:</strong> February 2026</p>
+    <p><strong>Date:</strong> 20 February 2026</p>
   </div>
 
   <hr>
@@ -766,6 +766,20 @@
   <p>
     The system supports 7 display modes (original, threshold, morphed, regions, features, classification, embedding classification) switchable via keyboard, allowing real-time inspection of each pipeline stage.
   </p>
+
+  <h3>Extension C: Improved GUI for System Control and DB Management</h3>
+  <p>
+    Implemented a dedicated GUI control panel to make the system easier to use without relying only on terminal commands. The panel provides clearly grouped controls for mode selection, label input, DB updates, and utility actions.
+  </p>
+  <p>
+    GUI capabilities include: mode buttons (<code>Original</code>, <code>Threshold</code>, <code>Morphed</code>, <code>Regions</code>, <code>Features</code>, <code>Classify</code>, <code>Embedding</code>), label entry via <code>Toggle Input</code>, direct buttons for <code>Add to Feature DB</code> and <code>Add to Embedding DB</code>, DB reload from CSV, and a live DB summary showing per-label counts in both feature and embedding databases.
+  </p>
+  <div class="gallery">
+    <figure>
+      <img src="assets/gui_control_panel.png" alt="GUI control panel">
+      <figcaption><code>assets/gui_control_panel.png</code></figcaption>
+    </figure>
+  </div>
 
   <!-- =============================== -->
   <h2>4. Reflection</h2>
