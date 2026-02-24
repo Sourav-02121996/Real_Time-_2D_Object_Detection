@@ -53,6 +53,19 @@ To clean the build:
    make clean
 
 ================================================================================
+                         DEVELOPMENT ENVIRONMENT
+================================================================================
+
+Operating System:
+-----------------
+- macOS (Apple Silicon)
+
+IDE / Editor:
+-------------
+- Visual Studio Code
+- Terminal build and run workflow using zsh + Make
+
+================================================================================
                              RUNNING INSTRUCTIONS
 ================================================================================
 
@@ -68,6 +81,33 @@ Static Image Mode:
 
    Example:
    ./objrec Proj03Examples/img2P3.png
+
+GUI Usage (Control Panel):
+--------------------------
+The application opens two windows:
+- `Object Recognition` (main visualization)
+- `OR Control Panel` (interactive GUI)
+
+Use the GUI in this order:
+1. Read `File name` at the top of the control panel to confirm the current source
+   (`Webcam (Camera 0)` in webcam mode or the input file name in static mode).
+2. Choose the display mode using:
+   - Original, Threshold, Morphed, Regions
+   - Features, Classify, Embedding
+3. Click `Toggle Input` to enable label entry, type the label, and press Enter.
+4. Verify the typed label in `Current Label`.
+5. Add data to databases:
+   - `Add to Feature DB` appends current primary object features to `data/object_db.csv`
+   - `Add to Embedding DB` appends current primary embedding to `data/embedding_db.csv`
+6. Use `Reload DB from CSV` to refresh in-memory DB data after any manual CSV edits.
+7. Use `Save Screenshot` to store the current main window image in `assets/`.
+8. Use `Quit` to close the application.
+
+Additional GUI information:
+- The panel shows `Active Mode` and current detected `Regions`.
+- The DB Summary lists per-label counts in both databases:
+  `label : FeatureCount / EmbeddingCount`.
+- The status bar reports action results and validation messages.
 
 ================================================================================
                               KEYBOARD CONTROLS
@@ -86,6 +126,9 @@ Static Image Mode:
    e       Classify using CNN embeddings
    n       Add current primary region to feature training database
    N       Add current primary region to embedding training database
+   i       Toggle label input mode
+   x       Clear typed label
+   u       Reload feature and embedding DB from CSV files
 
 ================================================================================
                                REQUIRED FILES
@@ -117,6 +160,7 @@ Data/Model Files:
 - data/object_db.csv        - Hand-crafted feature training database
 - data/embedding_db.csv     - Embedding training database
 - resnet18-v2-7.onnx        - CNN model used for embedding inference
+- assets/gui_control_panel.png - GUI control panel screenshot used in report
 
 ================================================================================
                               TIME TRAVEL DAYS
