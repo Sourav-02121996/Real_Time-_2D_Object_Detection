@@ -2,7 +2,7 @@
 
 CS 5330 - Pattern Recognition and Computer Vision (Project 3)
 
-**Authors:** Joseph Defendre, Sourav Das  
+**Authors:** Sourav Das, Joseph Defendre  
 **Date:** February 2026
 
 A complete real-time 2-D object recognition system for webcam and still-image input. The pipeline performs thresholding, morphology, connected-components segmentation, feature extraction, and two classification modes:
