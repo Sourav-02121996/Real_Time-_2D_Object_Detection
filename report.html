@@ -263,6 +263,7 @@
   </div>
 
   <!-- Task 3 -->
+  <div class="page-break"></div>
   <h3>Task 3: Connected Components / Segmentation</h3>
   <p>
     Ran connected-components analysis on the thresholded and morphologically cleaned binary images. The implementation is from scratch using a two-pass algorithm with union-find (path compression + union by rank). Regions smaller than a minimum area are removed before display (<code>minArea = 500</code>), and the remaining labels are colorized for the region-map visualization.
@@ -410,7 +411,7 @@
     To reduce clutter false-positives, labeling is shown for one primary major region (non-boundary, central, large). Optional unknown detection is enabled only when the DB has enough diversity and distance is very large.
   </p>
   <p>
-    <strong>Status:</strong> Task 6 is satisfied. The system classifies each detected object with nearest-neighbor recognition using scaled Euclidean distance and overlays the assigned label on the output stream. Because frame processing is shared, this behavior is available in both static-image and real-time webcam inputs.
+    <strong>Result:</strong> Task 6 classification is implemented successfully. The system assigns labels using nearest-neighbor matching with scaled Euclidean distance and overlays the prediction on the output stream in both static-image and real-time webcam modes.
   </p>
   <table>
     <tr>
@@ -500,7 +501,7 @@
     Ground-truth labels were <code>keyboard</code>, <code>hairdryer</code>, <code>bottle</code>, <code>ironbox</code>, and <code>kettlebell</code>, using multiple position/orientation samples per category.
   </p>
   <p>
-    <strong>Status:</strong> Task 7 is correctly implemented and working (evaluation pipeline + confusion matrix generation). The same classifier mode (<code>c</code>) is shared by still-image and real-time video paths.
+    <strong>Result:</strong> Task 7 evaluation is completed, including confusion-matrix generation and accuracy reporting. The same classification pipeline (<code>c</code> mode) is used consistently for still-image and real-time video inputs.
   </p>
   <table>
     <tr>
@@ -585,7 +586,7 @@
   </p>
   <div class="video-embed">
     <a class="video-preview-link" href="https://youtu.be/lbXP6ihaBhQ" target="_blank" rel="noopener noreferrer">
-      <img src="https://img.youtube.com/vi/lbXP6ihaBhQ/hqdefault.jpg" alt="Task 8 demo video preview">
+      <img src="assets/task8_video_thumbnail.png" alt="Task 8 demo video preview">
       <span class="video-preview-overlay">Watch Demo Video on YouTube</span>
     </a>
   </div>
